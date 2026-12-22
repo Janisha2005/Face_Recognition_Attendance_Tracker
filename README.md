@@ -1,50 +1,40 @@
 # Face Recognition Attendance Tracker
 
-A Flask and OpenCV prototype for registering faces and recording attendance through a camera-based recognition workflow.
+A Flask and OpenCV prototype that captures webcam frames, detects faces with a Haar cascade, compares detected face crops against locally registered images, and records attendance in a CSV file.
 
 ## Features
+- Webcam frame streaming through Flask.
+- Face detection with OpenCV's Haar cascade.
+- Basic image-difference matching against locally stored face crops.
+- CSV-based daily attendance records and attendance summaries.
 
-- Face registration for users.
-- Face detection and recognition using OpenCV.
-- Attendance marking through a live camera feed.
-- Attendance summaries for registered users.
-- Separate user-facing and admin-facing pages.
+## Local setup
 
-## Repository structure
-
-The application is organised around a Flask entry point, face-recognition logic, HTML templates, static assets, registered face images, and attendance records. Refer to the actual repository tree for the current filenames and paths.
-
-## Technology
-
-- Python
-- Flask
-- OpenCV
-- HTML and CSS
-- CSV-based attendance storage
-
-## Run locally
-
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the packages listed in `requirements.txt`.
-4. Run the Flask application:
+Python 3.10 or newer is recommended.
 
 ```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-5. Open the local address printed by Flask in a browser and grant camera permission when prompted.
+Open `http://127.0.0.1:5000` on the same computer that has the webcam connected.
 
-Camera access and OpenCV behaviour depend on the local operating system, browser, and camera configuration.
+## Important limitations and privacy
 
-## Privacy and security considerations
+**This is an educational local prototype, not a production attendance or biometric identity system.**
 
-Facial images and attendance records are sensitive personal data. This prototype should only be tested with informed consent and controlled access. Before any real deployment, define retention and deletion policies, secure stored face images, add authentication and role-based authorisation, protect attendance records from tampering, and assess applicable privacy requirements. Do not expose the registered-face directory or attendance CSV publicly.
+- The image-difference threshold is heuristic and has not been evaluated for false-acceptance or false-rejection rates.
+- Haar cascade detection and pixel-difference matching are not robust biometric recognition methods; lighting, pose, camera quality, and similar-looking faces can cause errors.
+- Face images and attendance records are stored locally. Obtain informed consent, restrict access, define retention/deletion rules, and protect backups before collecting any real person's data.
+- Authentication, role-based authorization, CSRF protection, audit logging, encryption at rest, and a secure database are not implemented. Do not expose this app to the public internet or use it for real attendance until those controls are implemented and independently tested.
+- The Flask development server is for local testing only. Debug mode is disabled by default, but this does not make the development server production-ready.
+- Webcam access, live-stream behavior, and matching accuracy have not been tested in a clean deployment environment.
 
-## Limitations
-
-Recognition accuracy can vary with lighting, camera quality, face angle, and changes in appearance. A face match should not be treated as a fully reliable identity-verification mechanism without validation and a fallback attendance process.
+## Technology
+Python, Flask, OpenCV, NumPy, and Pandas.
 
 ## Author
-
 Janisha S · [GitHub](https://github.com/Janisha2005) · [LinkedIn](https://www.linkedin.com/in/s-janisha) · [Portfolio](https://janisha2005.github.io/Janisha-S-Portfolio/)
