@@ -12,7 +12,7 @@ initialize_yearly_attendance()
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
 # Global variables for video capture
-video_capture = cv2.VideoCapture(0)
+video_capture = None
 output_frame = None
 name="Unknown"
 
@@ -35,6 +35,9 @@ def video_feed():
     def generate_frames():
         global output_frame
         while True:
+            global video_capture
+            if video_capture is None or not video_capture.isOpened():
+                video_capture = cv2.VideoCapture(0)
             ret, frame = video_capture.read()
             if not ret:
                 break
@@ -63,7 +66,7 @@ def video_feed():
 @app.route('/register', methods=['POST'])
 def register():
     """Register a new face."""
-    name = request.form.get('name').strip()
+    name = (request.form.get('name') or '').strip()
     if not name:
         return redirect(url_for('index1'))
     
@@ -104,4 +107,4 @@ def calculate_attendance():
     return jsonify(message=message)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='127.0.0.1', port=5000, debug=False)
