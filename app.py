@@ -14,7 +14,7 @@ face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_fronta
 
 # Global variables for video capture
 video_capture = cv2.VideoCapture(0)
-if not face_cascade.empty() is False:
+if face_cascade.empty():
     raise RuntimeError("OpenCV face-detection cascade could not be loaded.")
 output_frame = None
 name="Unknown"
