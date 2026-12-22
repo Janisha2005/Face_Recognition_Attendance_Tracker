@@ -3,6 +3,7 @@ import cv2
 import os
 from datetime import datetime
 import numpy as np
+import re
 from face_recognition import registered_faces, mark_attendance, calculate_attendance_stats, recognize_face, add_name_to_attendance, initialize_yearly_attendance, registered_faces_dir
 
 app = Flask(__name__)
@@ -13,6 +14,8 @@ face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_fronta
 
 # Global variables for video capture
 video_capture = cv2.VideoCapture(0)
+if not face_cascade.empty() is False:
+    raise RuntimeError("OpenCV face-detection cascade could not be loaded.")
 output_frame = None
 name="Unknown"
 
@@ -63,11 +66,13 @@ def video_feed():
 @app.route('/register', methods=['POST'])
 def register():
     """Register a new face."""
-    name = request.form.get('name').strip()
-    if not name:
-        return redirect(url_for('index1'))
+    name = request.form.get('name', '').strip()
+    if not name or len(name) > 50 or not re.fullmatch(r"[A-Za-z0-9 _.-]+", name):
+        return jsonify(message="Enter a name using letters, numbers, spaces, dots, hyphens or underscores (max 50 characters)."), 400
     
     ret, frame = video_capture.read()
+    if not ret or frame is None:
+        return jsonify(message="Camera is unavailable. Check the camera connection and permissions."), 503
     gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     faces = face_cascade.detectMultiScale(gray_frame, scaleFactor=1.1, minNeighbors=5, minSize=(100, 100))
     
@@ -85,6 +90,7 @@ def register():
 def mark_attendance_route():
     """Mark attendance for recognized faces."""
     global output_frame
+    message = "No recognized face available. Ensure the camera is running and a registered face is visible."
     if output_frame is not None:
         gray_frame = cv2.cvtColor(output_frame, cv2.COLOR_BGR2GRAY)
         faces = face_cascade.detectMultiScale(gray_frame, scaleFactor=1.1, minNeighbors=5, minSize=(100, 100))
@@ -99,9 +105,12 @@ def mark_attendance_route():
 
 @app.route('/calculate_attendance', methods=['POST'])
 def calculate_attendance():
-    name = request.form.get('name').strip()
+    name = request.form.get('name', '').strip()
+    if not name or len(name) > 50:
+        return jsonify(message="Provide a valid registered name."), 400
     message = calculate_attendance_stats(name)
-    return jsonify(message=message)
+    return jsonify(message=message or "No attendance data is available.")
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # Local-only development server. Do not expose this prototype to the public internet.
+    app.run(host='127.0.0.1', port=int(os.environ.get('PORT', '5000')), debug=False)
