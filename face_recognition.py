@@ -3,8 +3,9 @@ import os
 import pandas as pd
 import numpy as np
 
-registered_faces_dir = "registered_faces"
-attendance_file = "yearly_attendance.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+registered_faces_dir = os.path.join(BASE_DIR, "registered_faces")
+attendance_file = os.path.join(BASE_DIR, "yearly_attendance.csv")
 
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
@@ -24,12 +25,15 @@ def load_registered_faces():
             name = os.path.splitext(filename)[0]
             filepath = os.path.join(registered_faces_dir, filename)
             image = cv2.imread(filepath, 0)  
-            registered_faces[name] = image
+            if image is not None:
+                registered_faces[name] = image
     return registered_faces
 
 registered_faces = load_registered_faces()
 
 def recognize_face(detected_face):
+    if detected_face is None or detected_face.size == 0:
+        return 'Unknown'
     detected_face = cv2.resize(detected_face, (100, 100))  
     detected_face = cv2.equalizeHist(detected_face)  
     registered_faces = load_registered_faces()
@@ -56,7 +60,7 @@ def mark_attendance(name, date):
         msg = f"Attendance marked for {name} on {date}.\n"
     elif name not in df["Name"].values:
         new_entry = {"Name": name}
-        df = df.append(new_entry, ignore_index=True)
+        df = pd.concat([df, pd.DataFrame([new_entry])], ignore_index=True)
         df.loc[df["Name"] == name, date] = "Present"
         msg = f"Attendance marked for {name} on {date}.\n"
     else:
