@@ -1,49 +1,55 @@
 # Face Recognition Attendance Tracker
 
-A Flask and OpenCV prototype for registering faces and recording attendance through a camera-based recognition workflow.
+A local Flask and OpenCV prototype that detects faces from a camera feed, compares detected face crops with locally registered images, and records attendance in a CSV file.
 
 ## Features
 
-- Face registration for users.
-- Face detection and recognition using OpenCV.
-- Attendance marking through a live camera feed.
-- Attendance summaries for registered users.
-- Separate user-facing and admin-facing pages.
-
-## Repository structure
-
-The application is organised around a Flask entry point, face-recognition logic, HTML templates, static assets, registered face images, and attendance records. Refer to the actual repository tree for the current filenames and paths.
+- Camera-based face detection using OpenCV Haar cascades.
+- Basic face matching against locally stored grayscale face images.
+- Attendance recording and per-person summaries in CSV format.
+- Flask pages for the home, user, and admin views.
 
 ## Technology
 
-- Python
-- Flask
-- OpenCV
-- HTML and CSS
-- CSV-based attendance storage
+Python, Flask, OpenCV, NumPy, Pandas, HTML, and CSS.
 
-## Run locally
+## Setup
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the packages listed in `requirements.txt`.
-4. Run the Flask application:
+Use Python 3.11 and a local virtual environment.
 
 ```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-5. Open the local address printed by Flask in a browser and grant camera permission when prompted.
+Open http://127.0.0.1:5000 in a browser. The application requires a locally connected camera. Camera access is not provided by a remote hosting environment unless separately configured.
 
-Camera access and OpenCV behaviour depend on the local operating system, browser, and camera configuration.
+## Data files
 
-## Privacy and security considerations
+- Registered face images are stored in `registered_faces/`.
+- Attendance data is stored in `yearly_attendance.csv`.
+- These local data files are excluded from Git by `.gitignore`. Back them up securely if needed.
 
-Facial images and attendance records are sensitive personal data. This prototype should only be tested with informed consent and controlled access. Before any real deployment, define retention and deletion policies, secure stored face images, add authentication and role-based authorisation, protect attendance records from tampering, and assess applicable privacy requirements. Do not expose the registered-face directory or attendance CSV publicly.
+## Important security and privacy limitations
 
-## Limitations
+**This is an educational prototype, not a production attendance or identity-verification system.**
 
-Recognition accuracy can vary with lighting, camera quality, face angle, and changes in appearance. A face match should not be treated as a fully reliable identity-verification mechanism without validation and a fallback attendance process.
+- The current application does not implement user authentication or role-based access control. The admin and user routes must not be exposed to an untrusted network.
+- The development server binds to localhost and debug mode is disabled. This is not a substitute for authentication, HTTPS, secure deployment, or a production WSGI server.
+- Face matching uses a simple pixel-difference threshold, not a modern biometric recognition model. It can produce false matches and false rejections.
+- There is no liveness detection or anti-spoofing protection.
+- Face images and attendance records are sensitive personal data. Obtain informed consent, restrict access, define retention/deletion rules, and review applicable privacy requirements before any real use.
+- Do not deploy this application publicly or use its output as the sole basis for payroll, disciplinary, or identity decisions.
+
+## Validation
+
+GitHub Actions installs the declared dependencies and compiles the Python files. This does not test camera hardware, face-match accuracy, attendance correctness under concurrent requests, or production security.
 
 ## Author
 
