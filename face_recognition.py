@@ -3,8 +3,9 @@ import os
 import pandas as pd
 import numpy as np
 
-registered_faces_dir = "registered_faces"
-attendance_file = "yearly_attendance.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+registered_faces_dir = os.path.join(BASE_DIR, "registered_faces")
+attendance_file = os.path.join(BASE_DIR, "yearly_attendance.csv")
 
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
@@ -24,7 +25,8 @@ def load_registered_faces():
             name = os.path.splitext(filename)[0]
             filepath = os.path.join(registered_faces_dir, filename)
             image = cv2.imread(filepath, 0)  
-            registered_faces[name] = image
+            if image is not None and image.size > 0:
+                registered_faces[name] = image
     return registered_faces
 
 registered_faces = load_registered_faces()
@@ -35,6 +37,8 @@ def recognize_face(detected_face):
     registered_faces = load_registered_faces()
 
     for name, face in registered_faces.items():
+        if face is None or face.size == 0:
+            continue
         face_resized = cv2.resize(face, (100, 100))
         face_normalized = cv2.equalizeHist(face_resized)
 
@@ -56,7 +60,7 @@ def mark_attendance(name, date):
         msg = f"Attendance marked for {name} on {date}.\n"
     elif name not in df["Name"].values:
         new_entry = {"Name": name}
-        df = df.append(new_entry, ignore_index=True)
+        df = pd.concat([df, pd.DataFrame([new_entry])], ignore_index=True)
         df.loc[df["Name"] == name, date] = "Present"
         msg = f"Attendance marked for {name} on {date}.\n"
     else:
@@ -66,7 +70,7 @@ def mark_attendance(name, date):
 
 def calculate_attendance_stats(name):
     if not os.path.exists(attendance_file):
-        return
+        return "No attendance records have been created yet."
     
     df = pd.read_csv(attendance_file)
     if name not in df["Name"].values:
@@ -74,8 +78,9 @@ def calculate_attendance_stats(name):
         return msg
     
     person_data = df.loc[df["Name"] == name]
-    total_days = len(df.columns) - 1  
-    present_days = (person_data == "Present").sum(axis=1).values[0]
+    date_columns = [column for column in df.columns if column != "Name"]
+    total_days = len(date_columns)
+    present_days = (person_data[date_columns] == "Present").sum(axis=1).values[0] if date_columns else 0
     percentage = (present_days / total_days) * 100 if total_days > 0 else 0
     
     msg = f"Attendance Summary for {name}:\nTotal Days: {total_days}\nDays Present: {present_days}\nAttendance Percentage: {percentage:.2f}%"
